@@ -17,7 +17,71 @@ Boolean Functions
 ## Design / RTL Program
 
 ```
+module mux2to1 (
+    input  wire A,      // input line 0
+    input  wire B,      // input line 1
+    input  wire S,      // select line
+    output wire Y       // output
+);
+    assign Y = (~S & A) | (S & B);
+endmodule
+ 
+module demux1to2 (
+    input  wire D,      // data input
+    input  wire S,      // select line
+    output wire Y0,     // output line 0
+    output wire Y1      // output line 1
+);
+    assign Y0 = (~S) & D;
+    assign Y1 = S & D;
+endmodule
+
 ## **Testbench Program
+module tb4;
+    reg  A, B, S, D;
+    wire Y;
+    wire Y0, Y1;
+ 
+    // Instantiate the 2:1 Multiplexer
+    mux2to1 mux_uut (
+        .A(A),
+        .B(B),
+        .S(S),
+        .Y(Y)
+    );
+ 
+    // Instantiate the 1:2 Demultiplexer
+    demux1to2 demux_uut (
+        .D(D),
+        .S(S),
+        .Y0(Y0),
+        .Y1(Y1)
+    );
+ 
+    initial begin
+        // ---- VCD dump setup ----
+        $dumpfile("mux_demux.vcd");   // name of the VCD file to be generated
+        $dumpvars(0, tb4);             // dump all signals in this testbench hierarchy
+ 
+        // ---- Apply all input combinations ----
+        $monitor("Time=%0t S=%b A=%b B=%b Y=%b | D=%b Y0=%b Y1=%b",
+                  $time, S, A, B, Y, D, Y0, Y1);
+ 
+        // MUX select = 0 -> Y should follow A
+        S = 0; A = 0; B = 0; D = 0; #10;
+        S = 0; A = 0; B = 1; D = 1; #10;
+        S = 0; A = 1; B = 0; D = 1; #10;
+        S = 0; A = 1; B = 1; D = 0; #10;
+ 
+        // MUX select = 1 -> Y should follow B
+        S = 1; A = 0; B = 0; D = 0; #10;
+        S = 1; A = 0; B = 1; D = 1; #10;
+        S = 1; A = 1; B = 0; D = 1; #10;
+        S = 1; A = 1; B = 1; D = 0; #10;
+ 
+        #10 $finish;
+    end
+endmodule
 
 
 
@@ -84,6 +148,9 @@ The 2:1 Multiplexer and 1:2 Demultiplexer were realized using Verilog HDL:
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected truth table.
 
 ## Output
+<img width="1920" height="1080" alt="Dlcd exp 4 a" src="https://github.com/user-attachments/assets/dab4aafb-a9de-4629-a7af-211bdb847f14" />
+<img width="1920" height="1080" alt="Dlcd exp 4 b" src="https://github.com/user-attachments/assets/9e2ff502-53dc-4279-a057-40232cda17e0" />
+
 
 
 ## Viva-Voce Questions
